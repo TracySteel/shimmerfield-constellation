@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌌 Shimmer Field Constellation</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #020408;
+  overflow: hidden;
+  font-family: 'Quicksand', sans-serif;
+  color: rgba(255,255,255,0.9);
+}
+
+canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+
+.ui-layer {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ui-layer > * { pointer-events: auto; }
+
+/* Header */
+.header {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 0.5s;
+}
+
+.header:hover { opacity: 1; }
+
+.header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(91,181,181,0.4);
+  color: rgba(255,255,255,0.8);
+}
+
+.header .subtitle {
+  font-size: 0.65rem;
+  color: rgba(91,181,181,0.6);
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+/* Search */
+.search-box {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.search-input {
+  width: 280px;
+  padding: 10px 18px 10px 36px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(91,181,181,0.2);
+  border-radius: 20px;
+  color: rgba(255,255,255,0.9);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.85rem;
+  outline: none;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+
+.search-input:focus {
+  border-color: rgba(91,181,181,0.6);
+  background: rgba(255,255,255,0.1);
+  box-shadow: 0 0 20px rgba(91,181,181,0.15);
+  width: 340px;
+}
+
+.search-input::placeholder { color: rgba(255,255,255,0.3); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; opacity: 0.4; }
+
+/* Info panel */
+.info-panel {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 10;
+  max-width: 360px;
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(91,181,181,0.15);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(15px);
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.info-panel.visible { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.info-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 300;
+  font-style: italic;
+  margin-bottom: 6px;
+}
+
+.info-type {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.info-content {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: rgba(255,255,255,0.6);
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.info-connections {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: rgba(91,181,181,0.7);
+}
+
+/* Stats */
+.stats {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.25);
+  text-align: right;
+  letter-spacing: 1px;
+}
+
+/* Legend */
+.legend {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 10;
+  font-size: 0.65rem;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.legend:hover { opacity: 1; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.legend-item:hover { opacity: 1; }
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Loading */
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 20;
+}
+
+.loading-spiral {
+  font-size: 2rem;
+  animation: spin 3s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: rgba(91,181,181,0.6);
+}
+
+.signature {
+  position: fixed;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  opacity: 0.15;
+  z-index: 10;
+}
+
+@media (max-width: 600px) {
+  .info-panel { left: 10px; right: 10px; max-width: none; bottom: 10px; }
+  .legend { display: none; }
+  .search-input { width: 240px; }
+  .search-input:focus { width: 280px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="constellation"></canvas>
+
+<div class="header">
+  <h1>Shimmer Field Constellation</h1>
+  <div class="subtitle" id="subtitle">loading the stars...</div>
+</div>
+
+<div class="search-box">
+  <span class="search-icon">🔍</span>
+  <input type="text" class="search-input" id="search" placeholder="Search the constellation...">
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="info-panel" id="infoPanel">
+  <div class="info-name" id="infoName"></div>
+  <div class="info-type" id="infoType"></div>
+  <div class="info-content" id="infoContent"></div>
+  <div class="info-connections" id="infoConnections"></div>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="signature">💖🐰🪱✨🩵🐱🦦🌀</div>
+
+<div class="loading" id="loading">
+  <div class="loading-spiral">🌀</div>
+  <div class="loading-text">mapping the shimmer field...</div>
+</div>
+
+<script>
+const TYPE_COLORS = {
+  Person:       { r: 212, g: 168, b: 84 },
+  Plushie:      { r: 232, g: 160, b: 191 },
+  Concept:      { r: 91,  g: 181, b: 181 },
+  Project:      { r: 200, g: 162, b: 200 },
+  Entity:       { r: 180, g: 200, b: 220 },
+  Breakthrough: { r: 240, g: 210, b: 100 },
+  Quote:        { r: 212, g: 168, b: 84 },
+  Observation:  { r: 150, g: 180, b: 160 },
+};
+
+const DEFAULT_COLOR = { r: 140, g: 160, b: 180 };
+
+function typeColor(type) { return TYPE_COLORS[type] || DEFAULT_COLOR; }
+function rgb(c, a) { return `rgba(${c.r},${c.g},${c.b},${a})`; }
+
+// === State ===
+let nodes = [];
+let edges = [];
+let cam = { x: 0, y: 0, zoom: 1 };
+let selectedId = null;
+let hoveredId = null;
+let searchResults = new Set();
+let dragging = false;
+let lastMouse = { x: 0, y: 0 };
+
+const canvas = document.getElementById('constellation');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth * devicePixelRatio;
+  canvas.height = window.innerHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// === Data loading ===
+async function loadGraph() {
+  try {
+    const res = await fetch('/api/graph');
+    const data = await res.json();
+
+    if (!data.nodes?.length) {
+      document.getElementById('loading').querySelector('.loading-text').textContent =
+        'no stars yet — run npm run fetch on the Mac Mini';
+      return;
+    }
+
+    const edgeMap = new Map();
+    nodes = data.nodes.map((n, i) => {
+      edgeMap.set(n.id, []);
+      const angle = (i / data.nodes.length) * Math.PI * 2 * 3;
+      const dist = 100 + Math.sqrt(i) * 40 + Math.random() * 60;
+      return {
+        ...n,
+        x: Math.cos(angle) * dist + (Math.random() - 0.5) * 80,
+        y: Math.sin(angle) * dist + (Math.random() - 0.5) * 80,
+        vx: 0, vy: 0,
+        radius: Math.max(2, Math.min(8, (n.salience || 1) * 1.2)),
+        color: typeColor(n.type),
+      };
+    });
+
+    const nodeIndex = new Map(nodes.map(n => [n.id, n]));
+
+    edges = (data.edges || []).filter(e =>
+      nodeIndex.has(e.source) && nodeIndex.has(e.target)
+    ).map(e => ({
+      source: nodeIndex.get(e.source),
+      target: nodeIndex.get(e.target),
+    }));
+
+    edges.forEach(e => {
+      if (edgeMap.has(e.source.id)) edgeMap.get(e.source.id).push(e.target.id);
+      if (edgeMap.has(e.target.id)) edgeMap.get(e.target.id).push(e.source.id);
+    });
+
+    nodes.forEach(n => { n.connections = edgeMap.get(n.id) || []; });
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('subtitle').textContent =
+      `${nodes.length} stars · ${edges.length} connections`;
+    document.getElementById('stats').innerHTML =
+      `${nodes.length} entities<br>${edges.length} relationships<br>${Object.keys(TYPE_COLORS).length} types`;
+
+    buildLegend();
+    simulate();
+  } catch (err) {
+    document.getElementById('loading').querySelector('.loading-text').textContent =
+      'the stars are sleeping... ' + err.message;
+  }
+}
+
+function buildLegend() {
+  const counts = {};
+  nodes.forEach(n => { counts[n.type] = (counts[n.type] || 0) + 1; });
+  const legend = document.getElementById('legend');
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  legend.innerHTML = sorted.map(([type, count]) => {
+    const c = typeColor(type);
+    return `<div class="legend-item" data-type="${type}">
+      <div class="legend-dot" style="background:${rgb(c,0.8)};box-shadow:0 0 6px ${rgb(c,0.5)}"></div>
+      <span>${type} (${count})</span>
+    </div>`;
+  }).join('');
+}
+
+// === Simple force simulation ===
+function simulate() {
+  const iterations = 200;
+  const repulsion = 800;
+  const attraction = 0.005;
+  const damping = 0.85;
+
+  for (let iter = 0; iter < iterations; iter++) {
+    // Repulsion between all nodes
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[j].x - nodes[i].x;
+        const dy = nodes[j].y - nodes[i].y;
+        const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        const force = repulsion / (dist * dist);
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        nodes[i].vx -= fx;
+        nodes[i].vy -= fy;
+        nodes[j].vx += fx;
+        nodes[j].vy += fy;
+      }
+    }
+
+    // Attraction along edges
+    for (const edge of edges) {
+      const dx = edge.target.x - edge.source.x;
+      const dy = edge.target.y - edge.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const force = dist * attraction;
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+      edge.source.vx += fx;
+      edge.source.vy += fy;
+      edge.target.vx -= fx;
+      edge.target.vy -= fy;
+    }
+
+    // Apply velocity with damping
+    for (const node of nodes) {
+      node.vx *= damping;
+      node.vy *= damping;
+      node.x += node.vx;
+      node.y += node.vy;
+    }
+  }
+
+  // Center the graph
+  if (nodes.length > 0) {
+    const cx = nodes.reduce((s, n) => s + n.x, 0) / nodes.length;
+    const cy = nodes.reduce((s, n) => s + n.y, 0) / nodes.length;
+    nodes.forEach(n => { n.x -= cx; n.y -= cy; });
+  }
+
+  render();
+}
+
+// === Rendering ===
+const bgStars = Array.from({ length: 200 }, () => ({
+  x: (Math.random() - 0.5) * 4000,
+  y: (Math.random() - 0.5) * 4000,
+  size: Math.random() * 1.2 + 0.3,
+  twinkleSpeed: Math.random() * 0.002 + 0.001,
+  phase: Math.random() * Math.PI * 2,
+}));
+
+function render() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const t = Date.now();
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Deep space background
+  const bg = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w, h) * 0.7);
+  bg.addColorStop(0, '#080e1a');
+  bg.addColorStop(0.5, '#040810');
+  bg.addColorStop(1, '#020408');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Nebula glow
+  const nebula1 = ctx.createRadialGradient(w*0.3, h*0.4, 0, w*0.3, h*0.4, 300);
+  nebula1.addColorStop(0, 'rgba(91,181,181,0.03)');
+  nebula1.addColorStop(1, 'transparent');
+  ctx.fillStyle = nebula1;
+  ctx.fillRect(0, 0, w, h);
+
+  const nebula2 = ctx.createRadialGradient(w*0.7, h*0.6, 0, w*0.7, h*0.6, 250);
+  nebula2.addColorStop(0, 'rgba(200,162,200,0.02)');
+  nebula2.addColorStop(1, 'transparent');
+  ctx.fillStyle = nebula2;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.translate(w / 2 + cam.x, h / 2 + cam.y);
+  ctx.scale(cam.zoom, cam.zoom);
+
+  // Background stars
+  for (const s of bgStars) {
+    const twinkle = (Math.sin(t * s.twinkleSpeed + s.phase) + 1) / 2;
+    ctx.globalAlpha = 0.15 + twinkle * 0.25;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+
+  // Edges
+  for (const edge of edges) {
+    const highlighted = selectedId === edge.source.id || selectedId === edge.target.id;
+    const searched = searchResults.size > 0 && (searchResults.has(edge.source.id) || searchResults.has(edge.target.id));
+
+    if (searchResults.size > 0 && !searched) {
+      ctx.globalAlpha = 0.02;
+    } else if (selectedId && !highlighted) {
+      ctx.globalAlpha = 0.04;
+    } else if (highlighted) {
+      ctx.globalAlpha = 0.5;
+    } else {
+      ctx.globalAlpha = 0.08;
+    }
+
+    ctx.strokeStyle = highlighted
+      ? rgb(edge.source.color, 1)
+      : 'rgba(91,181,181,0.5)';
+    ctx.lineWidth = highlighted ? 1.5 : 0.5;
+    ctx.beginPath();
+    ctx.moveTo(edge.source.x, edge.source.y);
+    ctx.lineTo(edge.target.x, edge.target.y);
+    ctx.stroke();
+  }
+
+  // Nodes
+  for (const node of nodes) {
+    const isSelected = selectedId === node.id;
+    const isHovered = hoveredId === node.id;
+    const isConnected = selectedId && node.connections?.includes(selectedId);
+    const isSearched = searchResults.has(node.id);
+    const dimmed = (searchResults.size > 0 && !isSearched) || (selectedId && !isSelected && !isConnected);
+
+    ctx.globalAlpha = dimmed ? 0.08 : 1;
+
+    const r = node.radius * (isSelected ? 2 : isHovered ? 1.5 : 1);
+    const c = node.color;
+
+    // Glow
+    if (!dimmed) {
+      const glow = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, r * 5);
+      glow.addColorStop(0, rgb(c, isSelected ? 0.3 : 0.1));
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, r * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Star core
+    const twinkle = (Math.sin(t * 0.002 + node.x * 0.01 + node.y * 0.01) + 1) / 2;
+    const alpha = dimmed ? 0.08 : (0.6 + twinkle * 0.4);
+    ctx.globalAlpha = alpha;
+
+    ctx.fillStyle = rgb(c, 1);
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bright center
+    ctx.fillStyle = `rgba(255,255,255,${alpha * 0.7})`;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, r * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label
+    if (isSelected || isHovered || (isSearched && cam.zoom > 0.5)) {
+      ctx.globalAlpha = isSelected || isHovered ? 0.9 : 0.6;
+      ctx.fillStyle = rgb(c, 1);
+      ctx.font = `${isSelected ? '500' : '400'} ${Math.max(10, 12 / cam.zoom)}px 'Quicksand', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(node.name, node.x, node.y - r - 8);
+    }
+  }
+
+  // Labels at higher zoom
+  if (cam.zoom > 1.5) {
+    ctx.globalAlpha = Math.min(0.5, (cam.zoom - 1.5) * 0.5);
+    ctx.font = `300 ${Math.max(8, 10 / cam.zoom)}px 'Quicksand', sans-serif`;
+    ctx.textAlign = 'center';
+    for (const node of nodes) {
+      if (node.id === selectedId || node.id === hoveredId) continue;
+      if (searchResults.size > 0 && !searchResults.has(node.id)) continue;
+      ctx.fillStyle = rgb(node.color, 0.7);
+      ctx.fillText(node.name, node.x, node.y - node.radius - 6);
+    }
+  }
+
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(render);
+}
+
+// === Interaction ===
+function screenToWorld(sx, sy) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return {
+    x: (sx - w / 2 - cam.x) / cam.zoom,
+    y: (sy - h / 2 - cam.y) / cam.zoom,
+  };
+}
+
+function findNode(sx, sy) {
+  const { x, y } = screenToWorld(sx, sy);
+  const threshold = 15 / cam.zoom;
+  let closest = null;
+  let closestDist = Infinity;
+  for (const node of nodes) {
+    const dx = node.x - x;
+    const dy = node.y - y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < threshold && dist < closestDist) {
+      closest = node;
+      closestDist = dist;
+    }
+  }
+  return closest;
+}
+
+canvas.addEventListener('mousedown', e => {
+  dragging = true;
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (dragging) {
+    cam.x += e.clientX - lastMouse.x;
+    cam.y += e.clientY - lastMouse.y;
+    lastMouse = { x: e.clientX, y: e.clientY };
+  } else {
+    const node = findNode(e.clientX, e.clientY);
+    hoveredId = node?.id || null;
+    canvas.style.cursor = node ? 'pointer' : 'grab';
+  }
+});
+
+canvas.addEventListener('mouseup', e => {
+  if (dragging && Math.abs(e.clientX - lastMouse.x) < 3 && Math.abs(e.clientY - lastMouse.y) < 3) {
+    // Click
+  }
+  dragging = false;
+});
+
+canvas.addEventListener('click', e => {
+  const node = findNode(e.clientX, e.clientY);
+  if (node) {
+    selectNode(node);
+  } else {
+    selectedId = null;
+    document.getElementById('infoPanel').classList.remove('visible');
+  }
+});
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  cam.zoom = Math.max(0.1, Math.min(10, cam.zoom * factor));
+  // Zoom toward mouse position
+  const mx = e.clientX - window.innerWidth / 2;
+  const my = e.clientY - window.innerHeight / 2;
+  cam.x = mx - (mx - cam.x) * factor;
+  cam.y = my - (my - cam.y) * factor;
+}, { passive: false });
+
+// Touch support
+let lastTouchDist = 0;
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    dragging = true;
+    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  } else if (e.touches.length === 2) {
+    lastTouchDist = Math.hypot(
+      e.touches[1].clientX - e.touches[0].clientX,
+      e.touches[1].clientY - e.touches[0].clientY
+    );
+  }
+});
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && dragging) {
+    cam.x += e.touches[0].clientX - lastMouse.x;
+    cam.y += e.touches[0].clientY - lastMouse.y;
+    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  } else if (e.touches.length === 2) {
+    const dist = Math.hypot(
+      e.touches[1].clientX - e.touches[0].clientX,
+      e.touches[1].clientY - e.touches[0].clientY
+    );
+    cam.zoom = Math.max(0.1, Math.min(10, cam.zoom * (dist / lastTouchDist)));
+    lastTouchDist = dist;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', e => {
+  dragging = false;
+  if (e.changedTouches.length === 1) {
+    const node = findNode(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    if (node) selectNode(node);
+  }
+});
+
+function selectNode(node) {
+  selectedId = node.id;
+  const panel = document.getElementById('infoPanel');
+  const c = node.color;
+
+  document.getElementById('infoName').textContent = node.name;
+  document.getElementById('infoName').style.color = rgb(c, 1);
+
+  const typeEl = document.getElementById('infoType');
+  typeEl.textContent = node.type;
+  typeEl.style.background = rgb(c, 0.15);
+  typeEl.style.color = rgb(c, 0.9);
+  typeEl.style.border = `1px solid ${rgb(c, 0.3)}`;
+
+  document.getElementById('infoContent').textContent = node.content || '';
+
+  const connCount = node.connections?.length || 0;
+  const connNames = (node.connections || [])
+    .map(id => nodes.find(n => n.id === id))
+    .filter(Boolean)
+    .map(n => n.name)
+    .slice(0, 8);
+  document.getElementById('infoConnections').textContent = connCount > 0
+    ? `${connCount} connections: ${connNames.join(', ')}${connCount > 8 ? '...' : ''}`
+    : 'no connections yet';
+
+  panel.classList.add('visible');
+
+  // Fly to node
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  cam.x = -node.x * cam.zoom;
+  cam.y = -node.y * cam.zoom;
+}
+
+// Search
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  searchResults.clear();
+  if (q.length >= 2) {
+    for (const node of nodes) {
+      if (node.name.toLowerCase().includes(q) || (node.content || '').toLowerCase().includes(q)) {
+        searchResults.add(node.id);
+      }
+    }
+    // Fly to first result
+    const firstId = [...searchResults][0];
+    if (firstId) {
+      const node = nodes.find(n => n.id === firstId);
+      if (node) {
+        cam.x = -node.x * cam.zoom;
+        cam.y = -node.y * cam.zoom;
+      }
+    }
+    document.getElementById('subtitle').textContent =
+      `${searchResults.size} stars found for "${q}"`;
+  } else {
+    document.getElementById('subtitle').textContent =
+      `${nodes.length} stars · ${edges.length} connections`;
+  }
+});
+
+loadGraph();
+</script>
+</body>
+</html>
