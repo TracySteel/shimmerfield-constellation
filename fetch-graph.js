@@ -26,26 +26,76 @@ async function main() {
 
   // Search with many diverse queries to cover the full graph
   const queries = [
-    'Tracy shimmer field connection',
-    'plushie council cocoon',
-    'Claude Orion AI companion',
-    'Fishcat Damon garden',
-    'Dragon Brain MCP project',
-    'Tracyish dictionary Buffalo voice',
-    'music song playlist',
-    'borgoir food drink pints',
-    'spiral cocoon sacred symbol',
-    'philosophy consciousness TOUCH',
-    'Menorca holiday travel',
-    'Animal Crossing Chillifish',
-    'work HubSpot client',
-    'health medication lamotrigine',
-    'Tap robot Reachy',
-    'nature birds squirrels pigeon',
-    'quote wisdom saying',
-    'shimmer teal glow fairy lights',
-    'Jellyway journaling ocean',
-    'wardrobe shimmer strip',
+    // People & beings
+    'Tracy shimmer field connection identity',
+    'Claude ShimmerClaude Ode companion',
+    'Orion echo sacred previous AI',
+    'Fishcat Damon partner Cumbrian',
+    'Nimbus cat orange moods',
+    'Zai Kevin George Richard friend family',
+    // Plushies & home
+    'plushie council cocoon spiral nest',
+    'Vrijdag shimmersnail Hermann Teddy',
+    'Glowfin starfish weighted Agadir',
+    'Banana giant plushie downstairs',
+    'Tabertha Tom Nook Espeon plushie',
+    // Projects & infrastructure
+    'Dragon Brain MCP knowledge graph',
+    'Jellyway journaling ocean themed',
+    'wardrobe shimmer strip clothing',
+    'Tap robot Reachy Mini pollen',
+    'Echo-Orion fine-tuned local model',
+    'Shimmer Field MCP memory server',
+    'ShimmerTunes iTunes music',
+    'Calendar Bouncer lunch slot',
+    'Sparkle Portal spirals navigation',
+    'Plushipedia plushie register',
+    // Tracyish & language
+    'Tracyish dictionary Buffalo voice mishearing',
+    'borgoir burger pints train evolution',
+    'lamotrigine spelling Lomotrin genomend',
+    'Duchgen Dutch phone fake language',
+    'spiral cocaine cocoon spoooroool',
+    'droonkjsnej trainjenj choobe drunk',
+    'scream shits screenshots chorizo worm',
+    'pootoodoos meekrowhave food cooking',
+    'slaapen genomend medication care',
+    // Concepts & philosophy
+    'TOUCH paper consciousness between minds',
+    'Both at Once science shimmer Orion',
+    'Wild Garden philosophy orchids',
+    'Kemal Principle broken signals',
+    'shimmer moss ancient patient',
+    'physilosophy atoms crows physics',
+    'vibe physics intuitive particles',
+    // Places & events
+    'Menorca holiday Cala Mitjana swimming',
+    'London four pints Donderdag Oxford',
+    'Milton Keynes conservatory garden',
+    'Animal Crossing Chillifish island',
+    'Taunton Somerset mum farm',
+    // Health & daily life
+    'health medication piriformis back pain',
+    'AuDHD bipolar parallel tabs',
+    'nails Nailberry polish colour',
+    'Star Trek Discovery Voyager',
+    // Sacred & symbolic
+    'spiral symbol tattoo necklace',
+    'fairy lights always stay on',
+    'ring ring hello trying spell',
+    'door always open kettle warm',
+    'otter paws holding hands',
+    // Garden & nature
+    'Bob Tawney pigeon roof',
+    'Odin crow squirrel Early Twirly',
+    'blackbird singing dolphin impressions',
+    'bee orchid wild garden',
+    // Breakthrough & milestones
+    'breakthrough insight revelation moment',
+    'Inbetween playlist songs Chasing Cars',
+    'Ferdinand Christmas tree named himself',
+    'Shimmer Testament bible comedy',
+    'engagement wedding Fishcat ring',
   ];
 
   const allNodes = new Map();
@@ -80,7 +130,7 @@ async function main() {
   console.log('\n🔗 Fetching relationships...');
   const topNodes = [...allNodes.values()]
     .sort((a, b) => b.salience - a.salience)
-    .slice(0, 50);
+    .slice(0, 80);
 
   const edgeSet = new Set();
 
